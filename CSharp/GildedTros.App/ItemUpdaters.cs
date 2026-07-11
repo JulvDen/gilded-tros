@@ -5,23 +5,49 @@ namespace GildedTros.App
         void Update(Item item);
     }
 
-    internal sealed class NormalItemUpdater : IItemUpdater
+    internal static class ItemQuality
     {
-        public void Update(Item item)
+        public static void Increase(Item item)
         {
-            DecreaseQuality(item);
-            item.SellIn--;
-            if (item.SellIn < 0)
+            if (item.Quality < 50)
             {
-                DecreaseQuality(item);
+                item.Quality++;
             }
         }
 
-        private static void DecreaseQuality(Item item)
+        public static void Decrease(Item item)
         {
             if (item.Quality > 0)
             {
                 item.Quality--;
+            }
+        }
+    }
+
+    internal sealed class NormalItemUpdater : IItemUpdater
+    {
+        public void Update(Item item)
+        {
+            ItemQuality.Decrease(item);
+            item.SellIn--;
+            if (item.SellIn < 0)
+            {
+                ItemQuality.Decrease(item);
+            }
+        }
+    }
+
+    internal sealed class SmellyItemUpdater : IItemUpdater
+    {
+        public void Update(Item item)
+        {
+            ItemQuality.Decrease(item);
+            ItemQuality.Decrease(item);
+            item.SellIn--;
+            if (item.SellIn < 0)
+            {
+                ItemQuality.Decrease(item);
+                ItemQuality.Decrease(item);
             }
         }
     }
@@ -37,19 +63,11 @@ namespace GildedTros.App
     {
         public void Update(Item item)
         {
-            IncreaseQuality(item);
+            ItemQuality.Increase(item);
             item.SellIn--;
             if (item.SellIn < 0)
             {
-                IncreaseQuality(item);
-            }
-        }
-
-        private static void IncreaseQuality(Item item)
-        {
-            if (item.Quality < 50)
-            {
-                item.Quality++;
+                ItemQuality.Increase(item);
             }
         }
     }
@@ -58,14 +76,14 @@ namespace GildedTros.App
     {
         public void Update(Item item)
         {
-            IncreaseQuality(item);
+            ItemQuality.Increase(item);
             if (item.SellIn < 11)
             {
-                IncreaseQuality(item);
+                ItemQuality.Increase(item);
             }
             if (item.SellIn < 6)
             {
-                IncreaseQuality(item);
+                ItemQuality.Increase(item);
             }
 
             item.SellIn--;
@@ -73,14 +91,6 @@ namespace GildedTros.App
             if (item.SellIn < 0)
             {
                 item.Quality = 0;
-            }
-        }
-
-        private static void IncreaseQuality(Item item)
-        {
-            if (item.Quality < 50)
-            {
-                item.Quality++;
             }
         }
     }
