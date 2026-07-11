@@ -7,9 +7,12 @@ namespace GildedTros.App
 
     internal static class ItemQuality
     {
+        public const int MinQuality = 0;
+        public const int MaxQuality = 50;
+
         public static void Increase(Item item)
         {
-            if (item.Quality < 50)
+            if (item.Quality < MaxQuality)
             {
                 item.Quality++;
             }
@@ -17,7 +20,7 @@ namespace GildedTros.App
 
         public static void Decrease(Item item)
         {
-            if (item.Quality > 0)
+            if (item.Quality > MinQuality)
             {
                 item.Quality--;
             }
@@ -74,14 +77,17 @@ namespace GildedTros.App
 
     internal sealed class BackstagePassUpdater : IItemUpdater
     {
+        private const int TenDaysOrLessThreshold = 11;
+        private const int FiveDaysOrLessThreshold = 6;
+
         public void Update(Item item)
         {
             ItemQuality.Increase(item);
-            if (item.SellIn < 11)
+            if (item.SellIn < TenDaysOrLessThreshold)
             {
                 ItemQuality.Increase(item);
             }
-            if (item.SellIn < 6)
+            if (item.SellIn < FiveDaysOrLessThreshold)
             {
                 ItemQuality.Increase(item);
             }
