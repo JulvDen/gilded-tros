@@ -1,47 +1,27 @@
-﻿using System.Collections.Generic;
+namespace GildedTros.App;
 
-namespace GildedTros.App
+public class GildedTros(IList<Item> items)
 {
-    public class GildedTros
+    private static readonly IItemUpdater Normal = new NormalItemUpdater();
+    private static readonly IItemUpdater Smelly = new SmellyItemUpdater();
+    private static readonly IItemUpdater Legendary = new LegendaryItemUpdater();
+    private static readonly IItemUpdater GoodWine = new GoodWineUpdater();
+    private static readonly IItemUpdater BackstagePass = new BackstagePassUpdater();
+
+    public void UpdateQuality()
     {
-        private static readonly IItemUpdater Normal = new NormalItemUpdater();
-        private static readonly IItemUpdater Smelly = new SmellyItemUpdater();
-        private static readonly IItemUpdater Legendary = new LegendaryItemUpdater();
-        private static readonly IItemUpdater GoodWine = new GoodWineUpdater();
-        private static readonly IItemUpdater BackstagePass = new BackstagePassUpdater();
-
-        IList<Item> Items;
-        public GildedTros(IList<Item> Items)
+        foreach (var item in items)
         {
-            this.Items = Items;
-        }
-
-        public void UpdateQuality()
-        {
-            foreach (var item in Items)
-            {
-                GetUpdater(item).Update(item);
-            }
-        }
-
-        private static IItemUpdater GetUpdater(Item item)
-        {
-            switch (item.Name)
-            {
-                case "B-DAWG Keychain":
-                    return Legendary;
-                case "Good Wine":
-                    return GoodWine;
-                case "Backstage passes for Re:factor":
-                case "Backstage passes for HAXX":
-                    return BackstagePass;
-                case "Duplicate Code":
-                case "Long Methods":
-                case "Ugly Variable Names":
-                    return Smelly;
-                default:
-                    return Normal;
-            }
+            GetUpdater(item).Update(item);
         }
     }
+
+    private static IItemUpdater GetUpdater(Item item) => item.Name switch
+    {
+        "B-DAWG Keychain" => Legendary,
+        "Good Wine" => GoodWine,
+        "Backstage passes for Re:factor" or "Backstage passes for HAXX" => BackstagePass,
+        "Duplicate Code" or "Long Methods" or "Ugly Variable Names" => Smelly,
+        _ => Normal,
+    };
 }
